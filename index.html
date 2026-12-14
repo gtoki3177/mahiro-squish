@@ -252,7 +252,7 @@ footer{padding:18px 0 32px;color:var(--sub);font-size:12px;line-height:1.7}
   </div>
   <label class="sw"><span>聲音</span><input id="kSndC" type="checkbox" checked></label>
   <label class="f"><span class="t">音量<output for="kVol"></output></span><input id="kVol" type="range" min="0" max="1" step="0.01" value="1"></label>
-  <label class="sw"><span>循環播放</span><input id="kLoop" type="checkbox"></label>
+  <label class="sw"><span>循環播放</span><input id="kLoop" type="checkbox" checked></label>
   <input id="kSnd" type="hidden" value="1">
   <footer>手部畫面來自 B 站影片<a href="https://bili2233.cn/dHkAIyt" target="_blank" rel="noopener">〈神所创造的世界,并非完美〉</a>（UP 主：金发女人丨型）。音樂是サカナクション的〈月の椀〉和〈ライトダンス〉。非商業二創，素材版權屬於原作者。圖示來自 Lucide（ISC 授權）。</footer>
 </aside>
@@ -488,7 +488,7 @@ $('fBg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;c
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);gl.activeTexture(gl.TEXTURE3);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
   bgAsp=c.width/c.height;URL.revokeObjectURL(url);setBg('image');};
  im.onerror=()=>msg('這張背景圖讀不出來，換一張試試。');im.src=url;};
-$('kLoop').onchange=()=>{video.loop=$('kLoop').checked};
+$('kLoop').onchange=()=>{video.loop=$('kLoop').checked};video.loop=$('kLoop').checked;
 $('kVol').addEventListener('input',()=>setSnd());
 $('kSndC').onchange=()=>{$('kSnd').value=$('kSndC').checked?'1':'0';setSnd();};
 const mmss=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');
