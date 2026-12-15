@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>神所創造的圖片，並非完美</title>
+<title>神所創造的世界並非完美</title>
 <meta name="description" content="上傳一個一個一個美食，經由真尋天使的手捏製成形。">
-<meta property="og:title" content="神所創造的圖片，並非完美">
+<meta property="og:title" content="神所創造的世界並非完美">
 <meta property="og:description" content="上傳一個一個一個美食，經由真尋天使的手捏製成形。">
 <meta property="og:image" content="https://gtoki3177.github.io/mahiro-squish/preview.jpg">
 <meta property="og:url" content="https://gtoki3177.github.io/mahiro-squish/">
@@ -179,6 +179,8 @@ footer{padding:18px 0 32px;color:var(--sub);font-size:12px;line-height:1.7}
 .edBar>.btn{width:100%;margin:6px 0 2px}
 .edBar .f{padding:8px 0 6px}
 .edBar .tools{margin-top:2px}
+.edBar .f:has(input[type=range]:disabled){opacity:.45}
+.edBar .f:has(input[type=range]:disabled) input{cursor:default}
 .eMsg{margin:6px 0 0;font-size:14px;color:#d13438}
 .seg.three{grid-template-columns:repeat(3,1fr)}
 #ed .tools{flex-direction:row;flex-wrap:wrap;gap:2px 18px;border-top:0;margin:2px 0 0}
@@ -236,7 +238,7 @@ footer{padding:18px 0 32px;color:var(--sub);font-size:12px;line-height:1.7}
 </svg>
 <div class="wrap">
 <header>
-  <h1>神所創造的圖片，並非完美</h1>
+  <h1>神所創造的世界並非完美</h1>
   <p>上傳一個一個一個美食，經由真尋天使的手捏製成形。</p>
 </header>
 <div class="layout">
@@ -303,19 +305,26 @@ footer{padding:18px 0 32px;color:var(--sub);font-size:12px;line-height:1.7}
   <div class="edHead"><h2>去背</h2><button id="eX" class="tool">取消</button><button id="eOk" class="btn go">完成</button></div>
   <div id="edArea">
     <div id="edWrap"><canvas id="edc"></canvas><canvas id="edl" aria-label="圈選範圍"></canvas></div>
-    <div id="eTip" class="ov out" aria-hidden="true"><span><svg class="i"><use href="#i-lasso"/></svg>在圖上圈出範圍</span></div>
+    <div id="eTip" class="ov out" aria-hidden="true"><span><svg class="i"><use id="eTipI" href="#i-lasso"/></svg><b id="eTipT" style="font-weight:inherit">在圖上圈出範圍</b></span></div>
     <div id="eBusy" class="ov out" role="status"><div><p id="eBusyT"></p><small id="eBusyS"></small><span class="bar"><i id="eBusyP"></i></span></div></div>
   </div>
   <div class="edBar">
     <button id="eAuto" class="btn up" hidden><svg class="i"><use href="#i-wand"/></svg><span>自動去背</span></button>
     <p id="eMsg" class="eMsg" role="alert" hidden></p>
-    <div class="f"><span class="t">圈選</span>
-      <div class="seg three" role="radiogroup" aria-label="圈選">
-        <label><input type="radio" name="lm" value="keep" checked>留下圈內</label>
-        <label><input type="radio" name="lm" value="cut">擦掉圈內</label>
-        <label><input type="radio" name="lm" value="add">補回圈內</label>
+    <div class="f"><span class="t">選取方式</span>
+      <div class="seg two" role="radiogroup" aria-label="選取方式">
+        <label><input type="radio" name="sm" value="lasso" checked>圈選</label>
+        <label><input type="radio" name="sm" value="wand">點選相近顏色</label>
       </div>
     </div>
+    <div class="f"><span class="t">選到的範圍</span>
+      <div class="seg three" role="radiogroup" aria-label="選到的範圍">
+        <label><input type="radio" name="lm" value="keep" checked>留下</label>
+        <label><input type="radio" name="lm" value="cut">擦掉</label>
+        <label><input type="radio" name="lm" value="add">補回</label>
+      </div>
+    </div>
+    <label class="f"><span class="t">顏色容許度<output for="kTol"></output></span><input id="kTol" type="range" min="1" max="100" step="1" value="30" disabled></label>
     <label class="f"><span class="t">邊緣柔化<output for="kFea"></output></span><input id="kFea" type="range" min="0" max="20" step="1" value="3"></label>
     <div class="tools"><button id="eUndo" class="tool" disabled><svg class="i"><use href="#i-undo"/></svg>上一步</button><button id="eAll" class="tool"><svg class="i"><use href="#i-reset"/></svg>整張還原</button></div>
   </div>
@@ -570,7 +579,7 @@ cv.addEventListener('dblclick',()=>{if(hasImg)setRot(0)});
 function setPlay(ic,t){$('bPlay').innerHTML='<svg class="i"><use href="#i-'+ic+'"/></svg><span>'+t+'</span>';}
 function setRec(on){$('bCut').disabled=on||!hasImg;$('bRec').classList.toggle('on',on);$('bRec').innerHTML='<svg class="i"><use href="#i-'+(on?'stop':'rec')+'"/></svg><span>'+(on?'停止錄影':'錄成影片')+'</span>';}
 // slider read-outs
-const FMT={kStr:v=>(+v).toFixed(2),kRad:v=>v,kEl:v=>+v?Math.round(v/.08*100)+'%':'不回彈',kSize:v=>(+v).toFixed(2),kVol:v=>Math.round(v*100)+'%',kRot:v=>Math.round(+v)+'°',kKey:v=>(+v).toFixed(2),kFea:v=>+v?v:'不柔化',kStart:v=>{v=+v;return Math.floor(v/60)+':'+(v%60).toFixed(1).padStart(4,'0')}};
+const FMT={kStr:v=>(+v).toFixed(2),kRad:v=>v,kEl:v=>+v?Math.round(v/.08*100)+'%':'不回彈',kSize:v=>(+v).toFixed(2),kVol:v=>Math.round(v*100)+'%',kRot:v=>Math.round(+v)+'°',kKey:v=>(+v).toFixed(2),kFea:v=>+v?v:'不柔化',kTol:v=>v,kStart:v=>{v=+v;return Math.floor(v/60)+':'+(v%60).toFixed(1).padStart(4,'0')}};
 const adj=$('adj');function openAdj(o){adj.classList.toggle('open',o);$('bAdj').setAttribute('aria-expanded',o)}
 $('bAdj').onclick=()=>openAdj(!adj.classList.contains('open'));$('bAdjX').onclick=()=>openAdj(false);
 function fill(e){const mn=+e.min||0,mx=+e.max||100,p=(e.value-mn)/(mx-mn)*100,z=mn<0?-mn/(mx-mn)*100:0;e.style.setProperty('--a',Math.min(p,z)+'%');e.style.setProperty('--b',Math.max(p,z)+'%')}
@@ -605,7 +614,7 @@ const ed=$('ed'),ec=$('edc'),el=$('edl');let undo=[],openSnap=null,lasso=null,bu
 function alphaOf(){const W=src.m.width,H=src.m.height,d=src.m.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data,a=new Uint8Array(W*H);for(let i=0;i<a.length;i++)a[i]=d[i*4+3];return a}
 function setAlpha(a){const W=src.m.width,H=src.m.height,id=new ImageData(W,H),d=id.data;for(let i=0;i<a.length;i++){const j=i*4;d[j]=d[j+1]=d[j+2]=255;d[j+3]=a[i];}src.m.getContext('2d').putImageData(id,0,0);}
 function pushUndo(){undo.push(alphaOf());if(undo.length>8)undo.shift();$('eUndo').disabled=false;}
-function edUndo(){if(!undo.length||busy||lasso)return;setAlpha(undo.pop());$('eUndo').disabled=!undo.length;edDraw();}
+function edUndo(){if(!undo.length||busy||lasso||tap)return;setAlpha(undo.pop());$('eUndo').disabled=!undo.length;edDraw();}
 function edMsg(t){$('eMsg').textContent=t||'';$('eMsg').hidden=!t;}
 function edFit(){if(ed.hidden||!src)return;const a=$('edArea'),pad=a.clientWidth<600?12:24,iw=src.o.width,ih=src.o.height,k=Math.min((a.clientWidth-pad*2)/iw,(a.clientHeight-pad*2)/ih),w=Math.max(1,Math.floor(iw*k)),h=Math.max(1,Math.floor(ih*k)),dpr=Math.min(2,devicePixelRatio||1);
  const wr=$('edWrap');wr.style.width=w+'px';wr.style.height=h+'px';for(const c of[ec,el]){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}edDraw();drawLasso();}
@@ -621,13 +630,37 @@ function drawLasso(){if(!lasso||lasso.p.length<2){el.width=el.width;return}const
  x.lineJoin='round';x.setLineDash([]);x.lineWidth=3.5*d;x.strokeStyle='#fff';x.stroke();x.setLineDash([6*d,5*d]);x.lineWidth=1.6*d;x.strokeStyle=m==='cut'?'#e5484d':'#002cf8';x.stroke();}
 const lassoMode=()=>document.querySelector('input[name=lm]:checked').value;
 function lpt(e){const r=el.getBoundingClientRect();return[Math.min(1.02,Math.max(-.02,(e.clientX-r.left)/r.width)),Math.min(1.02,Math.max(-.02,(e.clientY-r.top)/r.height))]}
-el.onpointerdown=e=>{if(lasso||busy||(e.pointerType==='mouse'&&e.button!==0))return;el.setPointerCapture(e.pointerId);show('eTip',false);edMsg('');lasso={id:e.pointerId,p:[lpt(e)],sx:e.clientX,sy:e.clientY};};
-el.onpointermove=e=>{if(!lasso||e.pointerId!==lasso.id)return;const q=lasso.p[lasso.p.length-1],r=el.getBoundingClientRect(),p=lpt(e);
+const selMode=()=>document.querySelector('input[name=sm]:checked').value;
+let tap=null;
+el.onpointerdown=e=>{if(lasso||tap||busy||(e.pointerType==='mouse'&&e.button!==0))return;el.setPointerCapture(e.pointerId);show('eTip',false);edMsg('');
+ if(selMode()==='wand'){tap={id:e.pointerId,p:lpt(e),sx:e.clientX,sy:e.clientY};return;}
+ lasso={id:e.pointerId,p:[lpt(e)],sx:e.clientX,sy:e.clientY};};
+el.onpointermove=e=>{if(tap&&e.pointerId===tap.id&&Math.hypot(e.clientX-tap.sx,e.clientY-tap.sy)>12)tap.moved=true;
+ if(!lasso||e.pointerId!==lasso.id)return;const q=lasso.p[lasso.p.length-1],r=el.getBoundingClientRect(),p=lpt(e);
  if(Math.hypot((p[0]-q[0])*r.width,(p[1]-q[1])*r.height)<2.5)return;lasso.p.push(p);drawLasso();};
-el.onpointerup=e=>{if(!lasso||e.pointerId!==lasso.id)return;const p=lasso.p,r=el.getBoundingClientRect();lasso=null;drawLasso();
+el.onpointerup=e=>{if(tap&&e.pointerId===tap.id){const t=tap;tap=null;if(t.moved){show('eTip',true);return;}applyWand(t.p,lassoMode());return;}
+ if(!lasso||e.pointerId!==lasso.id)return;const p=lasso.p,r=el.getBoundingClientRect();lasso=null;drawLasso();
  let A=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];A+=(a[0]*b[1]-b[0]*a[1])*r.width*r.height;}
  if(p.length<3||Math.abs(A)/2<120){show('eTip',true);return;}applyLasso(p,lassoMode());};
-el.onpointercancel=e=>{if(lasso&&e.pointerId===lasso.id){lasso=null;drawLasso();}};
+el.onpointercancel=e=>{if(tap&&e.pointerId===tap.id)tap=null;if(lasso&&e.pointerId===lasso.id){lasso=null;drawLasso();}};
+// magic wand: flood fill from the tapped pixel over neighbours whose colour is close to it, on a copy of at most 2048 px
+let wImg=null;
+function wandData(){const o=src.o;if(wImg&&wImg.o===o)return wImg;const k=Math.min(1,2048/Math.max(o.width,o.height)),w=Math.max(1,Math.round(o.width*k)),h=Math.max(1,Math.round(o.height*k));
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(o,0,0,w,h);return wImg={o,w,h,d:x.getImageData(0,0,w,h).data};}
+function applyWand(p,mode){const {w,h,d}=wandData(),sx=Math.min(w-1,Math.max(0,Math.floor(p[0]*w))),sy=Math.min(h-1,Math.max(0,Math.floor(p[1]*h)));
+ const s0=(sy*w+sx)*4,r0=d[s0],g0=d[s0+1],b0=d[s0+2],a0=d[s0+3],tol=+$('kTol').value,T=(tol/100)**1.5*442*1.0001,T2=T*T;
+ const sel=new Uint8Array(w*h),st=new Int32Array(w*h);let n=0,cnt=0;st[n++]=sy*w+sx;sel[sy*w+sx]=1;
+ while(n){const i=st[--n];cnt++;const x=i%w,y=(i-x)/w;
+  for(let k=0;k<4;k++){const nx=k===0?x-1:k===1?x+1:x,ny=k===2?y-1:k===3?y+1:y;if(nx<0||ny<0||nx>=w||ny>=h)continue;const j=ny*w+nx;if(sel[j])continue;
+   const q=j*4,dr=d[q]-r0,dg=d[q+1]-g0,db=d[q+2]-b0,da=d[q+3]-a0,rm=(d[q]+r0)/2;
+   if((2+rm/256)*dr*dr+4*dg*dg+(2+(255-rm)/256)*db*db+3*da*da<=T2*3){sel[j]=1;st[n++]=j;}}}
+ const mc=document.createElement('canvas');mc.width=w;mc.height=h;const id=new ImageData(w,h),md=id.data;for(let i=0;i<sel.length;i++)if(sel[i]){const j=i*4;md[j]=md[j+1]=md[j+2]=md[j+3]=255;}mc.getContext('2d').putImageData(id,0,0);
+ pushUndo();const m=src.m,W=m.width,H=m.height,f=+$('kFea').value*Math.max(W,H)/1000;
+ const t=document.createElement('canvas');t.width=W;t.height=H;const x=t.getContext('2d');if(f>0)x.filter='blur('+f.toFixed(1)+'px)';x.imageSmoothingEnabled=true;x.drawImage(mc,0,0,W,H);
+ const mx=m.getContext('2d');mx.globalCompositeOperation=mode==='keep'?'destination-in':mode==='cut'?'destination-out':'source-over';mx.drawImage(t,0,0);mx.globalCompositeOperation='source-over';edDraw();
+ if(cnt<8)edMsg('只選到一點點，可以把顏色容許度調高再點一次。');}
+function setSel(){const w=selMode()==='wand';$('kTol').disabled=!w;fill($('kTol'));$('eTipT').textContent=w?'點一下選相近顏色':'在圖上圈出範圍';$('eTipI').setAttribute('href',w?'#i-wand':'#i-lasso');el.setAttribute('aria-label',w?'點選相近顏色':'圈選範圍');}
+for(const r of document.querySelectorAll('input[name=sm]'))r.onchange=()=>{setSel();if(!ed.hidden){edMsg('');show('eTip',true);}};
 function applyLasso(p,mode){pushUndo();const m=src.m,W=m.width,H=m.height,f=+$('kFea').value*Math.max(W,H)/1000;
  const t=document.createElement('canvas');t.width=W;t.height=H;const x=t.getContext('2d');if(f>0)x.filter='blur('+f.toFixed(1)+'px)';
  x.fillStyle='#fff';x.beginPath();p.forEach(([u,v],i)=>i?x.lineTo(u*W,v*H):x.moveTo(u*W,v*H));x.closePath();x.fill();
@@ -636,8 +669,8 @@ $('eAll').onclick=()=>{if(busy)return;pushUndo();const mx=src.m.getContext('2d')
 $('eUndo').onclick=edUndo;
 for(const r of document.querySelectorAll('input[name=lm]'))r.onchange=()=>drawLasso();
 function edOpen(){if(!src||busy)return;if(!video.paused){video.pause();song.pause();setPlay('play','繼續捏');}tips(false);openAdj(false);
- openSnap=alphaOf();undo=[];$('eUndo').disabled=true;edMsg('');ed.hidden=false;show('eTip',true);edFit();$('eOk').focus({preventScroll:true});}
-function edClose(ok){if(busy)return;if(ok){if(!applyCut())return;}else if(openSnap)setAlpha(openSnap);ed.hidden=true;undo=[];openSnap=null;lasso=null;$('bCut').focus({preventScroll:true});}
+ openSnap=alphaOf();undo=[];$('eUndo').disabled=true;edMsg('');setSel();ed.hidden=false;show('eTip',true);edFit();$('eOk').focus({preventScroll:true});}
+function edClose(ok){if(busy)return;if(ok){if(!applyCut())return;}else if(openSnap)setAlpha(openSnap);ed.hidden=true;undo=[];openSnap=null;lasso=null;tap=null;$('bCut').focus({preventScroll:true});}
 $('bCut').onclick=edOpen;$('eX').onclick=()=>edClose(false);$('eOk').onclick=()=>edClose(true);
 // crop the cut-out to what is left, so the subject fills the image box the hands squeeze
 function applyCut(){const o=src.o,W=o.width,H=o.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});
